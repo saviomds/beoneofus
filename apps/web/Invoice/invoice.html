@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BeOneOfUs — Invoice</title>
+<link rel="stylesheet" href="./css/main.css">
+</head>
+<body>
+  <div class="toolbar">
+    <div>
+      <strong>BeOneOfUs Invoice Studio</strong>
+      <div class="toolbar-note">Edit invoice details and figures directly. Totals update automatically.</div>
+      <div class="storage-status" id="storageStatus" role="status" aria-live="polite"></div>
+      <div class="invoice-state" id="invoiceState" role="status" aria-live="polite">Draft · not sent</div>
+    </div>
+    <div class="actions">
+      <button type="button" onclick="resetInvoice()">Reset sample</button>
+      <button type="button" onclick="newInvoice()">New invoice</button>
+      <button type="button" id="saveInvoiceButton" class="primary" onclick="saveInvoice()">Save invoice</button>
+      <button type="button" id="sendInvoiceButton" class="primary" onclick="sendInvoice()" disabled>Email client</button>
+      <label class="sr-only" for="paymentReference">Payment reference</label>
+      <input id="paymentReference" class="payment-reference" maxlength="500" placeholder="Payment reference">
+      <button type="button" id="markPaidButton" onclick="markInvoicePaid()" disabled>Mark paid</button>
+      <select id="invoiceArchive" aria-label="Saved invoices">
+        <option value="">Loading saved invoices…</option>
+      </select>
+      <button type="button" id="loadSavedInvoiceButton" onclick="loadSavedInvoice()" disabled>Load saved</button>
+      <button type="button" id="deleteSavedInvoiceButton" class="danger" onclick="deleteSavedInvoice()" disabled>Delete saved</button>
+      <button type="button" class="primary" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <main class="invoice" id="invoice">
+    <div class="topline"></div>
+    <header class="header">
+      <div>
+       <div class="brand">
+    <div class="logo-mark">
+        <img src="./image/logo.svg"
+             alt="BeOneOfUs Logo"
+             draggable="false">
+    </div>
+
+    <div class="brand-info">
+        <div class="company-name" contenteditable="true" data-invoice-field="companyName">
+            BeOneOfUs LTD
+        </div>
+        <div class="tagline" contenteditable="true" data-invoice-field="tagline">
+            Build your own career
+        </div>
+    </div>
+</div>
+        <div class="company-details">
+  <div>Address: Jabana, Kabeza, Kabuye, Jabana, Gasabo, Umujyi wa Kigali, Rwanda</div>
+  <div>Phone: +250 786 731 976</div>
+  <div>Email: administration@beoneofus.com</div>
+  <div>TIN: 156894959</div>
+  <div>Category: Private · Company Limited By Shares</div>
+  <div>Registration: 2026/08/27 · Last amendment: 2026/10/13</div>
+  <div>Certificate serial no: 262860952220600</div>
+        </div>
+      </div>
+      <div class="invoice-heading">
+        <h1>INVOICE</h1>
+        <div class="status" contenteditable="true" data-invoice-field="status">PAYMENT REQUEST</div>
+        <div class="meta">
+          <div><span class="field-label">Invoice number</span><div class="field-value" id="invoiceNumber">—</div></div>
+          <div><label class="field-label" for="issueDate">Issue date</label><input class="date-input" id="issueDate" type="date" onchange="updateIssueDate()"></div>
+          <div><label class="field-label" for="dueDate">Due date</label><input class="date-input" id="dueDate" type="date" onchange="saveInvoiceDates()"></div>
+          <div><span class="field-label">Currency</span>
+            <select id="currency" onchange="updateTotals()">
+              <option value="RWF">RWF</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="MUR">MUR</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="parties">
+      <div>
+        <div class="party-label">BILL TO</div>
+        <div class="party-name" id="billToName" contenteditable="true" data-invoice-field="billToName">Client / Applicant Name</div>
+        <label class="field-label client-email-label" for="billToEmail">Email for invoice and receipt</label>
+        <input class="client-email-input" id="billToEmail" type="email" maxlength="254" autocomplete="email" placeholder="client@example.com">
+        <div class="party-copy" id="billToDetails" contenteditable="true" data-invoice-field="billToDetails">Client address<br>Email address<br>Phone number</div>
+      </div>
+      <div>
+        <div class="party-label">ISSUED BY</div>
+        <div class="party-name" contenteditable="true" data-invoice-field="issuerName">BeOneOfUs LTD</div>
+        <div class="party-copy">Company TIN: 156894959<br>Private company limited by shares<br>Certificate serial no: 262860952220600</div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">SERVICES &amp; DESCRIPTION</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr>
+            <th style="width:36%">Item / Description</th><th style="width:20%;text-align:right">Unit price</th>
+            <th style="width:13%;text-align:right">Qty</th><th style="width:20%;text-align:right">Amount</th><th class="remove-cell"></th>
+          </tr></thead>
+          <tbody id="items">
+            <tr class="item-row">
+              <td><input class="item-name" value="Applicant service fee" aria-label="Item name"><textarea class="item-desc" aria-label="Item description">Application support and document coordination service</textarea></td>
+              <td><input class="num-input price-input" type="number" min="0" step="0.01" value="50000" oninput="updateTotals()" aria-label="Unit price"></td>
+              <td><input class="num-input qty-input" type="number" min="0" step="1" value="1" oninput="updateTotals()" aria-label="Quantity"></td>
+              <td class="amount">RWF 50,000</td>
+              <td class="remove-cell"><button class="remove-item" type="button" onclick="removeItem(this)" aria-label="Remove item">×</button></td>
+            </tr>
+            <tr class="item-row">
+              <td><input class="item-name" value="Document preparation" aria-label="Item name"><textarea class="item-desc" aria-label="Item description">Review and preparation of required application documents</textarea></td>
+              <td><input class="num-input price-input" type="number" min="0" step="0.01" value="15000" oninput="updateTotals()" aria-label="Unit price"></td>
+              <td><input class="num-input qty-input" type="number" min="0" step="1" value="1" oninput="updateTotals()" aria-label="Quantity"></td>
+              <td class="amount">RWF 15,000</td>
+              <td class="remove-cell"><button class="remove-item" type="button" onclick="removeItem(this)" aria-label="Remove item">×</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-footer">
+        <button type="button" class="add-item" onclick="addItem()">＋ Add line item</button>
+        <span class="editable-hint">Tip: click any text to edit it.</span>
+      </div>
+    </section>
+
+    <section class="totals-wrap">
+      <div class="totals">
+        <div class="total-row"><span>Subtotal</span><strong id="subtotal">RWF 65,000</strong></div>
+        <div class="total-row"><span>Tax rate (%) <input class="tax-input" id="taxRate" type="number" min="0" max="100" step=".01" value="0" oninput="updateTotals()"></span><strong id="taxAmount">RWF 0</strong></div>
+        <div class="total-row"><span>Discount (%) <input class="discount-input" id="discountRate" type="number" min="0" max="100" step=".01" value="0" oninput="updateTotals()"></span><strong id="discountAmount">− RWF 0</strong></div>
+        <div class="grand-total"><span>GRAND TOTAL</span><span class="grand-amount" id="grandTotal">RWF 65,000</span></div>
+      </div>
+    </section>
+
+    <section class="bottom">
+      <div>
+        <h2 class="section-title">PAYMENT DETAILS</h2>
+        <div class="payment-line" contenteditable="true" data-invoice-field="paymentDetails">
+          Bank: Add bank name<br>
+          Account name: BeOneOfUs LTD<br>
+          Account number: Add account number<br>
+          Payment reference: Use the invoice number
+        </div>
+        <h2 class="section-title" style="margin-top:28px">TERMS &amp; CONDITIONS</h2>
+        <p contenteditable="true" data-invoice-field="terms">Please quote the invoice number when making payment. Services will be delivered according to the agreed service terms. Any applicable refund, cancellation, or payment conditions are governed by the signed service agreement. Please contact us if you have questions about this invoice.</p>
+      </div>
+      <div>
+        <h2 class="section-title">THANK YOU</h2>
+        <p contenteditable="true" data-invoice-field="thankYou">Thank you for choosing BeOneOfUs. We appreciate your trust and look forward to supporting your next opportunity.</p>
+        <div class="signature" contenteditable="true" data-invoice-field="signature">BeOneOfUs</div>
+        <div class="sign-name" contenteditable="true" data-invoice-field="signName">Authorized Representative</div>
+        <div class="sign-role" contenteditable="true" data-invoice-field="signRole">BeOneOfUs LTD</div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>BeOneOfUs LTD · TIN: 156894959</span>
+      <span>administration@beoneofus.com · +250 786 731 976</span>
+    </footer>
+  </main>
+
+  <section class="top-clients-panel" aria-labelledby="topClientsHeading">
+    <h2 id="topClientsHeading">Top clients by payments received</h2>
+    <p>Clients are ranked separately within each currency.</p>
+    <div id="topClientsList" role="status" aria-live="polite">Loading paid invoices…</div>
+  </section>
+
+  <div class="confirmation-overlay" id="invoiceConfirmation" hidden>
+    <aside
+      class="confirmation-panel"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="invoiceConfirmationTitle"
+      aria-describedby="invoiceConfirmationMessage"
+      tabindex="-1"
+    >
+      <div class="confirmation-icon" aria-hidden="true">!</div>
+      <h2 id="invoiceConfirmationTitle">Confirm action</h2>
+      <p id="invoiceConfirmationMessage"></p>
+      <div class="confirmation-actions">
+        <button type="button" id="cancelInvoiceActionButton">Cancel</button>
+        <button type="button" id="confirmInvoiceActionButton">Continue</button>
+      </div>
+    </aside>
+  </div>
+
+<script src="./js/main.js"></script>
+</body>
+</html>

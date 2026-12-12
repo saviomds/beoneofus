@@ -1154,7 +1154,7 @@ export default function FounderDashboard() {
                   type="password"
                   value={passwordInput}
                   onChange={e => setPasswordInput(e.target.value)}
-                  placeholder="Enter section password"
+                  placeholder="Leave blank if no section password is configured"
                   autoFocus
                   className="w-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:border-amber-500 transition-all"
                 />
@@ -1166,7 +1166,7 @@ export default function FounderDashboard() {
               </div>
               <button
                 type="submit"
-                disabled={!passwordInput || passwordVerifying}
+                disabled={passwordVerifying}
                 className="w-full py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-white rounded-xl text-sm font-black transition-all flex items-center justify-center gap-2 shadow-sm"
               >
                 {passwordVerifying ? <Loader2 size={14} className="animate-spin" /> : <Unlock size={14} />}

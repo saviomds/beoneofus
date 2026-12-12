@@ -2,11 +2,12 @@
 
 import { useState, useEffect, useCallback, Suspense } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { supabase } from "../../supabaseClient";
 import {
   Shield, ShieldCheck, BadgeCheck, UserCircle,
-  Crown, Lock, Loader2,
+  Crown, Lock, Loader2, FileText,
 } from "lucide-react";
 import OrgVerificationPanel from "./more/OrgVerificationPanel";
 
@@ -135,9 +136,17 @@ function AdminConsoleInner() {
             <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{active.desc}</p>
           </div>
         </div>
-        <span className="hidden sm:flex text-xs font-bold bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 px-3 py-1.5 rounded-full items-center gap-1.5 shrink-0">
-          <ShieldCheck size={11} /> Admin Access
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/admin/invoice"
+            className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-blue-700"
+          >
+            <FileText size={13} /> Invoice Studio
+          </Link>
+          <span className="hidden sm:flex text-xs font-bold bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 px-3 py-1.5 rounded-full items-center gap-1.5 shrink-0">
+            <ShieldCheck size={11} /> Admin Access
+          </span>
+        </div>
       </div>
 
       {/* Workspace switcher — sticky, scrolls on mobile */}

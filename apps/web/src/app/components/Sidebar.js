@@ -2,7 +2,7 @@
 
 import {
   LogOut, CheckCheck, User, Building2,
-  ChevronLeft, ChevronRight, Plus,
+  ChevronLeft, ChevronRight, Plus, FileText,
 } from 'lucide-react';
 import Image from 'next/image';
 import { useState, useEffect, useRef } from 'react';
@@ -417,6 +417,17 @@ export default function Sidebar({ onClose, isCollapsed = false, onToggleCollapse
                 })}
               </div>
             ))}
+            {profile?.is_admin && (
+              <>
+                <div className="w-6 h-px bg-gray-200 dark:bg-gray-800 mx-auto my-2" />
+                <NavItemCollapsed
+                  icon={FileText}
+                  label="Invoice Studio"
+                  active={pathname?.startsWith('/admin/invoice')}
+                  onClick={() => go('/admin/invoice')}
+                />
+              </>
+            )}
             {myOrgs.length > 0 && <div className="w-6 h-px bg-gray-200 dark:bg-gray-800 mx-auto my-2" />}
             {myOrgs.map(o => (
               <NavItemCollapsed key={o.slug} icon={Building2} label={o.name} onClick={() => go(consolePathFor(o.type, o.slug))} />
@@ -551,6 +562,20 @@ export default function Sidebar({ onClose, isCollapsed = false, onToggleCollapse
               </div>
             </div>
           ))}
+
+          {profile?.is_admin && (
+            <div className="mt-5">
+              <p className="px-3 mb-1 text-xs font-medium text-gray-400 dark:text-gray-500">Admin tools</p>
+              <div className="space-y-0.5">
+                <NavItemExpanded
+                  icon={FileText}
+                  label="Invoice Studio"
+                  active={pathname?.startsWith('/admin/invoice')}
+                  onClick={() => go('/admin/invoice')}
+                />
+              </div>
+            </div>
+          )}
 
           {/* Organization pages the user manages */}
           {profile && (

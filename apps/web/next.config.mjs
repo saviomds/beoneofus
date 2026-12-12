@@ -6,6 +6,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: {
+    '/admin/invoice': [
+      './Invoice/invoice.html',
+      './Invoice/css/main.css',
+      './Invoice/image/logo.svg',
+      './Invoice/js/main.js',
+    ],
+  },
   // Monorepo: this app is self-contained (no workspaces). Locally, pin the tracing
   // root to apps/web so Next stops walking up to stray lockfiles (C:\Users\Dell,
   // repo root). On Vercel the platform sets the root itself — overriding it makes

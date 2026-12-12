@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
@@ -77,11 +78,12 @@ export async function GET(request) {
   }
 
   try {
+    const invoiceDirectory = join(process.cwd(), 'Invoice');
     const [invoice, css, logo, script] = await Promise.all([
-      readFile(new URL('../../../../Invoice/invoice.html', import.meta.url), 'utf8'),
-      readFile(new URL('../../../../Invoice/css/main.css', import.meta.url), 'utf8'),
-      readFile(new URL('../../../../Invoice/image/logo.svg', import.meta.url), 'utf8'),
-      readFile(new URL('../../../../Invoice/js/main.js', import.meta.url), 'utf8'),
+      readFile(join(invoiceDirectory, 'invoice.html'), 'utf8'),
+      readFile(join(invoiceDirectory, 'css/main.css'), 'utf8'),
+      readFile(join(invoiceDirectory, 'image/logo.svg'), 'utf8'),
+      readFile(join(invoiceDirectory, 'js/main.js'), 'utf8'),
     ]);
 
     const html = invoice

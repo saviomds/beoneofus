@@ -22,6 +22,12 @@ import type {
 // place.
 
 function toApplication(row: any): Application {
+  const personal = row.personal && typeof row.personal === 'object' ? row.personal : {}
+  const study = row.study && typeof row.study === 'object' ? row.study : {}
+  const work = row.work && typeof row.work === 'object' ? row.work : {}
+  const travel = row.travel && typeof row.travel === 'object' ? row.travel : {}
+  const defaults = emptyPersonal()
+
   return {
     id: row.id,
     applicationNumber: row.application_number,
@@ -31,13 +37,29 @@ function toApplication(row: any): Application {
     status: row.status,
     progress: row.progress,
     createdAt: row.created_at,
-    submittedAt: row.submitted_at,
-    confirmedAt: row.confirmed_at,
-    personal: row.personal,
-    study: row.study,
-    work: row.work,
-    travel: row.travel,
-    draftStep: row.draft_step,
+    submittedAt: row.submitted_at ?? null,
+    confirmedAt: row.confirmed_at ?? null,
+    personal: {
+      ...defaults,
+      ...personal,
+      emergencyContact: {
+        ...defaults.emergencyContact,
+        ...(personal.emergencyContact && typeof personal.emergencyContact === 'object' ? personal.emergencyContact : {}),
+      },
+    },
+    study: {
+      ...emptyStudy(),
+      ...study,
+      previousEducation: Array.isArray(study.previousEducation) ? study.previousEducation : [],
+    },
+    work: {
+      ...emptyWork(),
+      ...work,
+      employmentHistory: Array.isArray(work.employmentHistory) ? work.employmentHistory : [],
+      certifications: Array.isArray(work.certifications) ? work.certifications : [],
+    },
+    travel: { ...emptyTravel(), ...travel },
+    draftStep: row.draft_step ?? 0,
   }
 }
 
@@ -337,7 +359,7 @@ export async function createApplication(userId: string, type: ApplicationType, u
   return application
 }
 
-export async function saveDraft(id: string, patch: Partial<Application>): Promise<Application | null> {
+export async function saveDraft(id: string, patch: Partial<Application>): Promise<Application> {
   const { data, error } = await supabase
     .from('study_work_applications')
     .update(applicationPatchToRow(patch))
@@ -345,15 +367,16 @@ export async function saveDraft(id: string, patch: Partial<Application>): Promis
     .select()
     .maybeSingle()
   if (error) throw error
-  return data ? toApplication(data) : null
+  if (!data) throw new Error('Application update did not affect a row')
+  return toApplication(data)
 }
 
 // Applicants can only ever move DRAFT -> SUBMITTED themselves (enforced by a
 // DB trigger, see the migration) — every later stage is a human admin
 // decision made from the founder-dashboard admin panel.
-export async function submitApplication(id: string): Promise<Application | null> {
+export async function submitApplication(id: string): Promise<Application> {
   const updated = await saveDraft(id, { status: 'SUBMITTED', submittedAt: new Date().toISOString() })
-  if (updated) await advanceTimeline(id, 'Application Submitted')
+  await advanceTimeline(id, 'Application Submitted')
   return updated
 }
 
@@ -409,11 +432,16 @@ export async function uploadDocument(applicationId: string, documentId: string, 
     .select()
     .maybeSingle()
   if (error) throw error
+  if (!data) throw new Error('Document update did not affect a row')
 
-  if (data?.requirement_id) {
-    await supabase.from('study_work_requirements').update({ status: 'UPLOADED' }).eq('id', data.requirement_id)
+  if (data.requirement_id) {
+    const { error: requirementError } = await supabase
+      .from('study_work_requirements')
+      .update({ status: 'UPLOADED' })
+      .eq('id', data.requirement_id)
+    if (requirementError) throw requirementError
   }
-  return data ? toDocument(data) : null
+  return toDocument(data)
 }
 
 export async function getDocumentSignedUrl(storagePath: string, download = false): Promise<string | null> {
@@ -525,14 +553,18 @@ async function advanceTimeline(applicationId: string, throughLabel: string): Pro
   const events = await getTimeline(applicationId)
   const today = new Date().toISOString().slice(0, 10)
 
-  await Promise.all(events.map((t) => {
+  const updates = events.flatMap((t) => {
     const idx = TIMELINE_STAGES.indexOf(t.label)
-    if (idx === -1) return null
+    if (idx === -1) return []
     let patch: { status: TimelineEvent['status']; date?: string } | null = null
     if (idx < stageIdx) patch = { status: 'done', date: t.date ?? today }
     else if (idx === stageIdx) patch = { status: 'done', date: today }
     else if (idx === stageIdx + 1) patch = { status: 'current' }
     else patch = { status: 'upcoming' }
-    return supabase.from('study_work_timeline').update(patch).eq('id', t.id)
-  }))
+    return [supabase.from('study_work_timeline').update(patch).eq('id', t.id)]
+  })
+
+  const results = await Promise.all(updates)
+  const failedUpdate = results.find((result) => result.error)
+  if (failedUpdate?.error) throw failedUpdate.error
 }

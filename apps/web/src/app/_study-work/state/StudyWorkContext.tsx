@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import * as auth from '../services/authService'
 import * as apps from '../services/applicationService'
+import { supabase } from '../../supabaseClient'
 import type { Application, ApplicationType, ClientUser } from '../types'
 
 interface StudyWorkContextValue {
@@ -31,6 +32,23 @@ export function StudyWorkProvider({ children }: { children: React.ReactNode }) {
   const refresh = useCallback(() => setTick((t) => t + 1), [])
 
   useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setUser(null)
+        setHasApplicantProfile(false)
+        setApplications([])
+        setLoading(false)
+      }
+
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+        refresh()
+      }
+    })
+
+    return () => subscription.unsubscribe()
+  }, [refresh])
+
+  useEffect(() => {
     // `loading` starts true and only covers the first load; later refreshes
     // update data in place instead of blanking the portal.
     let cancelled = false
@@ -53,8 +71,7 @@ export function StudyWorkProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(async () => {
     await auth.logout()
-    refresh()
-  }, [refresh])
+  }, [])
 
   const saveApplicantDetails = useCallback(async (input: auth.ApplicantDetailsInput) => {
     if (!user) throw new Error('Not signed in')

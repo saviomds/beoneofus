@@ -68,5 +68,6 @@ export async function saveApplicantDetails(userId: string, email: string, input:
 }
 
 export async function logout(): Promise<void> {
-  await supabase.auth.signOut()
+  const { error } = await supabase.auth.signOut()
+  if (error) throw error
 }

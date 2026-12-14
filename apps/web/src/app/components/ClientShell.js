@@ -38,7 +38,7 @@ export default function ClientShell() {
     };
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
 
-    navigator.serviceWorker.register('/sw.js')
+    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
       .then((reg) => {
         reg.update().catch(() => {});
         // Check for a new deployment whenever the tab regains focus.

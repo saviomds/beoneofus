@@ -17,6 +17,7 @@ export default function EducationEmploymentTab() {
   const [draft, setDraft] = useState<Application | null>(application)
   const [errors, setErrors] = useState<Errors>({})
   const [saved, setSaved] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [saving, setSaving] = useState(false)
 
   // Re-seed the editable draft whenever a fresh application arrives.
@@ -31,6 +32,7 @@ export default function EducationEmploymentTab() {
   function updateDraft(patch: Partial<Application>) {
     setDraft((prev) => (prev ? { ...prev, ...patch } : prev))
     setSaved(false)
+    setSaveError('')
   }
 
   async function handleSave() {
@@ -39,10 +41,14 @@ export default function EducationEmploymentTab() {
     setErrors(stepErrors)
     if (Object.keys(stepErrors).length > 0) return
     setSaving(true)
+    setSaveError('')
     try {
       await saveDraft(draft.id, draft)
       await refresh()
       setSaved(true)
+    } catch (error) {
+      console.error('[study-work] failed to save application details', error)
+      setSaveError("We couldn't save your changes. Please try again.")
     } finally {
       setSaving(false)
     }
@@ -56,6 +62,7 @@ export default function EducationEmploymentTab() {
         <Button type="button" onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : 'Save Changes'}</Button>
         {saved && <span className="flex items-center gap-1.5 text-sm font-semibold text-emerald-600 dark:text-emerald-400"><CheckCircle2 size={15} /> Saved</span>}
       </div>
+      {saveError && <p className="text-sm font-semibold text-rose-600 dark:text-rose-400" role="alert">{saveError}</p>}
     </div>
   )
 }

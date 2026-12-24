@@ -7,12 +7,14 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "test:marketplace": "tsx --test tests/marketplace-foundation.test.ts tests/marketplace-checkout-security.test.mjs tests/marketplace-phase4a-sql.test.mjs",
+    "test:database": "node --test tests/marketplace-pglite-verification.test.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.104.2",
-    "@serwist/next": "^9.0.0",
+    "@serwist/next": "9.6.0",
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.103.0",
     "@vercel/speed-insights": "^2.0.0",
@@ -20,7 +22,7 @@
     "groq-sdk": "^1.1.2",
     "highlight.js": "^10.7.3",
     "lucide-react": "^1.7.0",
-    "next": "16.2.2",
+    "next": "16.5.1",
     "next-themes": "^0.4.6",
     "openai": "^4.104.0",
     "react": "19.2.4",
@@ -30,17 +32,21 @@
     "react-quill-new": "^3.8.3",
     "react-syntax-highlighter": "^16.1.1",
     "resend": "^3.2.0",
-    "serwist": "^9.0.0",
+    "serwist": "9.6.0",
     "web-push": "^3.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/react": "19.2.14",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.2",
+    "eslint-config-next": "16.5.1",
     "omggif": "^1.0.10",
+    "supabase": "^3.6.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "6.0.3"
   }
 }

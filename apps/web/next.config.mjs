@@ -38,7 +38,7 @@ const nextConfig = {
       "default-src 'self'",
       // 'unsafe-inline' required: Next.js injects inline hydration scripts.
       // 'unsafe-eval' required in dev: Turbopack + React DevTools use eval() for source maps.
-      `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://js.paystack.co https://static.cloudflareinsights.com`,
+      `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://js.paystack.co https://static.cloudflareinsights.com https://va.vercel-scripts.com`,
       // Tailwind inlines styles at runtime — tighten once you move to static CSS
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",

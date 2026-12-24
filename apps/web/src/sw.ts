@@ -26,7 +26,7 @@ self.addEventListener("activate", (event: ExtendableEvent) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k !== "serwist-precache-v2-https://www.beoneofus.work/" && !k.startsWith("workbox-precache"))
+          .filter((k) => !k.startsWith("serwist-precache-v2-") && !k.startsWith("workbox-precache"))
           .map((k) => caches.delete(k))
       )
     )
